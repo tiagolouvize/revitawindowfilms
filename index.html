@@ -95,18 +95,26 @@ body {
 
 /* ── NAV ─────────────────────────────────────── */
 nav {
-  position: fixed; top: 1rem; left: 0; right: 0; z-index: 200;
-  padding: 0 clamp(1rem, 4vw, 3rem);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
   display: flex; align-items: center; justify-content: space-between;
   gap: 1rem;
 }
+/* blur imperceptível com fade na base — sem chrome visível */
+.nav-blur {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+nav > *:not(.nav-blur) { position: relative; z-index: 1; }
 /* espaço reservado para a logo — sem glass, sem texto */
 .nav-logo {
-  display: flex; align-items: center;
-  width: 150px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  width: 210px; height: 66px;
   text-decoration: none;
 }
-.nav-logo-img { height: 40px; width: auto; display: block; }
+.nav-logo-img { height: 58px; width: auto; display: block; }
 .nav-links {
   display: flex; gap: .15rem; list-style: none;
   padding: .35rem .4rem;
@@ -235,12 +243,13 @@ nav {
   display: flex; flex-direction: column; gap: 1rem;
 }
 .h-stat {
-  padding: 1.1rem 1.5rem; min-width: 190px;
+  padding: 1.1rem 1.4rem; width: 200px;
   background: rgba(255,255,255,.055);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255,255,255,.11);
   border-radius: 16px;
   box-shadow: 0 12px 38px rgba(0,0,0,.45);
+  display: flex; flex-direction: column;
 }
 .h-stat .n {
   font-family: var(--display); font-size: 2.6rem; color: var(--blue-glow);
@@ -250,6 +259,10 @@ nav {
   font-family: var(--cond); font-size: .62rem; letter-spacing: .2em;
   text-transform: uppercase; color: var(--titanium); margin-top: .2rem;
 }
+/* card especial: rótulo no topo + imagem das logos (3M + FilmStar) */
+.h-stat-logos { align-items: center; gap: .7rem; padding: 1rem 1rem 1.1rem; }
+.h-stat-logos .l { margin: 0 0 .15rem; text-align: center; }
+.h-stat-img { width: 100%; height: auto; display: block; }
 .hero-brands {
   position: absolute; bottom: 2.4rem; left: clamp(1.4rem, 7vw, 7rem);
   right: clamp(1.4rem, 7vw, 7rem); z-index: 10;
@@ -549,6 +562,7 @@ section { padding: 8rem clamp(1.6rem, 7vw, 7rem); position: relative; }
 .res-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.4rem; margin-top: 4rem; }
 /* cards glass com blur do fundo p/ facilitar a leitura sobre a imagem */
 .res-card {
+  position: relative; overflow: hidden;
   padding: 2.5rem 2rem; border-radius: 18px;
   background: rgba(255,255,255,.06);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -558,11 +572,12 @@ section { padding: 8rem clamp(1.6rem, 7vw, 7rem); position: relative; }
 }
 .res-card:hover { transform: translateY(-6px); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
 .res-card::after {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--blue-deep), var(--blue-glow));
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--blue-glow));
   transform: scaleX(0); transform-origin: left;
   transition: transform .5s var(--ease); z-index: 4;
 }
+.res-card:hover::after, .res-card.in-center::after { transform: scaleX(1); }
 .res-card:hover::after { transform: scaleX(1); }
 .res-icon { margin-bottom: 1.3rem; display: block; color: var(--blue-glow); }
 .res-icon svg { width: 28px; height: 28px; display: block; }
@@ -997,8 +1012,14 @@ footer p { font-size: .76rem; color: var(--titanium); line-height: 1.7; max-widt
 }
 
 /* ── FAQ ─────────────────────────────────────── */
+/* FAQ — camada parallax com dimensões em vh (não em % do pai, p/ accordion não afetar) */
 #faq { position: relative; overflow: hidden; background-color: var(--black); }
-#faq .parallax-bg { background-image: url('assets/img/TLOU3528.png'); background-position: center right; }
+#faq .parallax-bg {
+  top: -50vh; left: 0; right: 0; height: 200vh;
+  background-image: url('assets/img/TLOU3528.png');
+  background-position: center right;
+}
+#faq > *:not(.parallax-bg) { position: relative; z-index: 2; }
 /* fade da esquerda p/ direita garantindo legibilidade do texto */
 #faq::before {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -1036,6 +1057,7 @@ footer p { font-size: .76rem; color: var(--titanium); line-height: 1.7; max-widt
 
 <!-- NAV -->
 <nav id="main-nav">
+  <div class="nav-blur"></div>
   <a href="#hero" class="nav-logo" aria-label="Revita — início">
     <img src="assets/img/Logo_Revita.png" alt="Revita" class="nav-logo-img">
   </a>
@@ -1097,9 +1119,11 @@ footer p { font-size: .76rem; color: var(--titanium); line-height: 1.7; max-widt
     </div>
   </div>
   <div class="hero-stats">
-    <div class="h-stat reveal rd4"><div class="n">3M</div><div class="l">Autorizado Oficial</div></div>
-    <div class="h-stat reveal rd5"><div class="n">FS</div><div class="l">Filmstar Certified</div></div>
-    <div class="h-stat reveal rd6"><div class="n">10+</div><div class="l">Anos de experiência</div></div>
+    <div class="h-stat h-stat-logos reveal rd4">
+      <div class="l">Autorizado Oficial</div>
+      <img src="assets/img/logos_hero.png" alt="Autorizado 3M e FilmStar" class="h-stat-img">
+    </div>
+    <div class="h-stat reveal rd5"><div class="n">10+</div><div class="l">Anos de experiência</div></div>
   </div>
   <div class="hero-brands reveal rd6">
     <span class="label liquid-glass">Autorizado</span>
@@ -1716,11 +1740,8 @@ footer p { font-size: .76rem; color: var(--titanium); line-height: 1.7; max-widt
 </footer>
 
 <script>
-  /* ── NAV scroll ──────────────────────────────── */
+  /* ── NAV: posição fixa (sem ajuste no scroll) ── */
   const nav = document.getElementById('main-nav');
-  window.addEventListener('scroll', () => {
-    nav.style.top = window.scrollY > 60 ? '.5rem' : '1rem';
-  });
 
   /* ── Mobile menu (X + arrastar p/ cima p/ fechar) ── */
   const burger = document.getElementById('burger');
@@ -1967,7 +1988,8 @@ footer p { font-size: .76rem; color: var(--titanium); line-height: 1.7; max-widt
       const section = el.parentElement;
       const rect = section.getBoundingClientRect();
       if (rect.bottom < -100 || rect.top > vh + 100) return; // fora da tela: pula
-      const dist = (rect.top + rect.height / 2) - vh / 2;
+      // baseado só em rect.top (não na altura), p/ accordion expandindo não afetar
+      const dist = rect.top - vh / 2;
       const shift = -dist * PARALLAX_SPEED;
       el.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
     });
